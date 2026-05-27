@@ -337,6 +337,15 @@ describe('Vec.Slope', () => {
 		expect(Vec.Slope(new Vec(0, 0), new Vec(-50, 100))).toEqual(-2)
 		expect(Vec.Slope(new Vec(123, 456), new Vec(789, 24))).toEqual(-0.6486486486486487)
 	})
+
+	it('Returns NaN for a vertical line (equal x components).', () => {
+		expect(Vec.Slope(new Vec(10, 0), new Vec(10, 50))).toBeNaN()
+	})
+
+	it('Returns a finite slope when A.x coincidentally equals B.y.', () => {
+		// A.x (10) === B.y (10) must not be mistaken for a vertical line.
+		expect(Vec.Slope(new Vec(10, 0), new Vec(5, 10))).toEqual(-2)
+	})
 })
 
 describe('Vec.ToAngle', () => {
