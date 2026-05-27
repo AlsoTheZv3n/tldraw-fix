@@ -20,7 +20,10 @@ async function main() {
 	if (process.argv.includes('--preserveWatchOutput')) args.push('--preserveWatchOutput')
 	if (process.argv.includes('--extendedDiagnostics')) args.push('--extendedDiagnostics')
 
-	const compilerPath = join(REPO_ROOT, 'node_modules/.bin/tsgo')
+	// Run tsgo through its Node launcher using the current Node binary. The platform-specific
+	// .bin shim (tsgo on POSIX, tsgo.cmd on Windows) cannot be invoked portably with execFile —
+	// on Windows it fails with ENOENT — so we call the launcher script directly instead.
+	const tsgoScript = join(REPO_ROOT, 'node_modules/@typescript/native-preview/bin/tsgo.js')
 	nicelog(`Using tsgo for type checking`)
 
 	// tsgo currently struggles to resolve some workspace package imports on a fresh checkout
@@ -35,13 +38,15 @@ async function main() {
 		const bootstrapArgs = ['--build']
 		if (process.argv.includes('--force')) bootstrapArgs.push('--force')
 		for (const tsconfigFile of sortedPackageTsconfigFiles) {
-			execFileSync(compilerPath, [...bootstrapArgs, tsconfigFile], { stdio: 'inherit' })
+			execFileSync(process.execPath, [tsgoScript, ...bootstrapArgs, tsconfigFile], {
+				stdio: 'inherit',
+			})
 		}
 	}
 
 	// In watch mode, use execFileSync with inherited stdio - it handles everything
 	if (isWatchMode) {
-		execFileSync(compilerPath, [...args, ...tsconfigFiles], { stdio: 'inherit' })
+		execFileSync(process.execPath, [tsgoScript, ...args, ...tsconfigFiles], { stdio: 'inherit' })
 		return
 	}
 
@@ -51,8 +56,8 @@ async function main() {
 
 	return new Promise<void>((resolve) => {
 		const childProcess = execFile(
-			compilerPath,
-			[...args, ...tsconfigFiles],
+			process.execPath,
+			[tsgoScript, ...args, ...tsconfigFiles],
 			{ cwd: REPO_ROOT },
 			(err) => {
 				if (err) {
