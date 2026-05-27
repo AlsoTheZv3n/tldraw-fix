@@ -41,7 +41,10 @@ async function getChildWorkspaces(parent: Package): Promise<Package[]> {
 	const foundPackages = []
 	for (const workspace of parent.packageJson.workspaces) {
 		const workspacePath = path.join(parent.path, workspace)
-		for (const packageJsonFilePath of glob.sync(path.join(workspacePath, 'package.json'))) {
+		// glob patterns must use forward slashes; path.join would produce backslashes on
+		// Windows, which glob treats as escape characters and matches nothing.
+		const packageJsonGlob = path.join(workspacePath, 'package.json').split(path.sep).join('/')
+		for (const packageJsonFilePath of glob.sync(packageJsonGlob)) {
 			const child = await readPackage(packageJsonFilePath)
 			foundPackages.push(child)
 			if (child.packageJson.workspaces) {
