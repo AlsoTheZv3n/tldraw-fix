@@ -113,6 +113,18 @@ describe('Vec.Cpr', () => {
 	})
 })
 
+describe('Vec.prototype.cross', () => {
+	it('Computes y from the original x, matching the static Vec.Cross.', () => {
+		const result = new Vec(1, 2, 3).cross({ x: 4, y: 5, z: 6 })
+		// x = 2*6 - 3*5 = -3, y = 3*4 - 1*6 = 6 (must use the original x, not the new one)
+		expect(result.x).toEqual(-3)
+		expect(result.y).toEqual(6)
+		const expected = Vec.Cross(new Vec(1, 2, 3), { x: 4, y: 5, z: 6 })
+		expect(result.x).toEqual(expected.x)
+		expect(result.y).toEqual(expected.y)
+	})
+})
+
 describe('Vec.Len2', () => {
 	it('Gets the length of a vector squared.', () => {
 		expect(Vec.Len2(new Vec(0, 0))).toEqual(0)
