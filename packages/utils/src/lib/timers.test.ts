@@ -72,4 +72,35 @@ describe('Timers', () => {
 
 		vi.unstubAllGlobals()
 	})
+
+	it('forwards extra arguments to setTimeout and setInterval', () => {
+		const timers = new Timers()
+		const setTimeoutSpy = vi.fn().mockReturnValue(1)
+		const setIntervalSpy = vi.fn().mockReturnValue(2)
+		vi.stubGlobal('setTimeout', setTimeoutSpy)
+		vi.stubGlobal('setInterval', setIntervalSpy)
+
+		const handler = () => {}
+		timers.setTimeout('ctx', handler, 1000, 'a', 'b')
+		timers.setInterval('ctx', handler, 500, 'c', 'd')
+
+		// args must be spread, not passed as a single array argument
+		expect(setTimeoutSpy).toHaveBeenCalledWith(handler, 1000, 'a', 'b')
+		expect(setIntervalSpy).toHaveBeenCalledWith(handler, 500, 'c', 'd')
+
+		vi.unstubAllGlobals()
+	})
+
+	it('forwards extra arguments through forContext', () => {
+		const timers = new Timers()
+		const setTimeoutSpy = vi.fn().mockReturnValue(1)
+		vi.stubGlobal('setTimeout', setTimeoutSpy)
+
+		const handler = () => {}
+		timers.forContext('ctx').setTimeout(handler, 1000, 'a', 'b')
+
+		expect(setTimeoutSpy).toHaveBeenCalledWith(handler, 1000, 'a', 'b')
+
+		vi.unstubAllGlobals()
+	})
 })
